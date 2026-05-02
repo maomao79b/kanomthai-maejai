@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="th">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>เมนูทั้งหมด - ขนมไทยแม่ใจ</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="./src/style.css">
+    <style>
+        .category-section {
+            margin-bottom: 4rem;
+        }
+
+        .category-header {
+            text-align: center;
+            margin-bottom: 2.5rem;
+        }
+
+        .category-title {
+            font-size: 2.2rem;
+            color: var(--primary);
+            padding-bottom: 0.5rem;
+            position: relative;
+            display: inline-block;
+        }
+
+        .category-title::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 80px;
+            height: 3px;
+            background-color: var(--secondary);
+            border-radius: 2px;
+        }
+
+        /* Special styling for Auspicious Desserts Cards */
+        .card-มงคล {
+            background: linear-gradient(135deg, #fff9e6 0%, #fcf3d5 100%) !important;
+            border: 2px solid rgba(212, 175, 55, 0.5) !important;
+            box-shadow: 0 10px 25px -5px rgba(212, 175, 55, 0.25) !important;
+        }
+
+        .card-มงคล h3 {
+            color: #b8860b !important;
+        }
+
+        /* Layout */
+        .menus-layout {
+            display: grid;
+            grid-template-columns: 250px 1fr;
+            gap: 2rem;
+            align-items: start;
+        }
+
+        /* Sidebar Styling */
+        .menus-sidebar {
+            background: #ffffff;
+            padding: 2rem;
+            border-radius: 16px;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05), 0 2px 4px -1px rgba(0, 0, 0, 0.03);
+            position: sticky;
+            top: 100px;
+        }
+
+        .sidebar-title {
+            font-size: 1.25rem;
+            color: var(--primary);
+            font-weight: 600;
+            margin-bottom: 1.5rem;
+            padding-bottom: 0.5rem;
+            border-bottom: 2px solid var(--secondary);
+            font-family: 'Niramit', sans-serif;
+        }
+
+        /* Filter Buttons - Vertical Tab Style */
+        .filter-container {
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+        }
+
+        .filter-btn {
+            background-color: transparent;
+            color: var(--text);
+            border: none;
+            border-left: 3px solid transparent;
+            padding: 0.75rem 1rem;
+            border-radius: 0 8px 8px 0;
+            font-size: 1rem;
+            font-family: 'Sarabun', sans-serif;
+            font-weight: 500;
+            text-align: left;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .filter-btn:hover {
+            background-color: #f3f4f6;
+            color: var(--primary);
+        }
+
+        .filter-btn.active {
+            background-color: rgba(212, 175, 55, 0.1);
+            /* light secondary */
+            color: var(--primary);
+            border-left-color: var(--secondary);
+            font-weight: 600;
+        }
+
+        /* Mobile Responsive */
+        @media (max-width: 768px) {
+            .menus-layout {
+                grid-template-columns: 1fr;
+            }
+
+            .menus-sidebar {
+                position: relative;
+                top: 0;
+                padding: 1rem 0;
+                margin-bottom: 2rem;
+                box-shadow: none;
+                min-width: 0;
+            }
+
+            .sidebar-title {
+                padding-left: 0.5rem;
+            }
+
+            .filter-container {
+                flex-direction: row;
+                flex-wrap: nowrap;
+                overflow-x: auto;
+                padding-bottom: 0.5rem;
+            }
+
+            .filter-container::-webkit-scrollbar {
+                height: 4px;
+            }
+
+            .filter-container::-webkit-scrollbar-thumb {
+                background: #d1d5db;
+                border-radius: 4px;
+            }
+
+            .filter-btn {
+                white-space: nowrap;
+                border-left: none;
+                border-bottom: 3px solid transparent;
+                border-radius: 8px 8px 0 0;
+            }
+
+            .filter-btn.active {
+                border-left-color: transparent;
+                border-bottom-color: var(--secondary);
+            }
+        }
+    </style>
+</head>
+
+<body style="padding-top: 80px;">
+    <nav id="navbar" class="scrolled">
+        <div class="container nav-content">
+            <a href="/" class="logo">
+                <img src="/logo.png" alt="โลโก้ ขนมไทยแม่ใจ">
+                ขนมไทย<span>แม่ใจ</span>
+            </a>
+            <button class="nav-toggle" id="nav-toggle" aria-label="เปิดเมนู">
+                <i class="fas fa-bars"></i>
+            </button>
+            <ul class="nav-links">
+                <li><a href="/">หน้าแรก</a></li>
+                <li><a href="/menus.html" style="color: var(--secondary);">เมนูทั้งหมด</a></li>
+            </ul>
+        </div>
+    </nav>
+
+    <div class="container" style="padding-top: 3rem; padding-bottom: 5rem;">
+        <div class="section-title" style="margin-bottom: 3rem;">
+            <h2>รายการขนมไทยทั้งหมด</h2>
+            <p>เลือกหมวดหมู่เพื่อค้นหาความอร่อยที่คุณชื่นชอบ</p>
+        </div>
+
+        <div class="menus-layout">
+            <aside class="menus-sidebar">
+                <div class="sidebar-title">หมวดหมู่</div>
+                <div id="filter-container" class="filter-container">
+                    <!-- Filter buttons will be loaded here -->
+                </div>
+            </aside>
+
+            <main class="menus-main-content">
+                <div id="all-menus-container">
+                    <p style="text-align:center;">กำลังโหลดข้อมูล...</p>
+                </div>
+            </main>
+        </div>
+    </div>
+
+    <footer>
+        <div class="container">
+            <div class="footer-content">
+                <div class="footer-section">
+                    <div class="footer-logo">
+                        <a href="/" class="logo">
+                            <img src="/logo.png" alt="โลโก้ ขนมไทยแม่ใจ">
+                            ขนมไทย<span>แม่ใจ</span>
+                        </a>
+                    </div>
+                    <p>สืบทอดความอร่อยของขนมไทยสูตรดั้งเดิม ที่ทำด้วยใจและวัตถุดิบคุณภาพ เพื่อส่งมอบความสุขในทุกคำ</p>
+                </div>
+                
+                <div class="footer-section">
+                    <h4>ติดต่อสอบถาม</h4>
+                    <a href="tel:0804030490" class="footer-contact-link">
+                        <i class="fas fa-phone-alt"></i> 080-403-0490
+                    </a>
+                    <a href="https://www.facebook.com/kannomthai" target="_blank" class="footer-contact-link">
+                        <i class="fab fa-facebook"></i> ขนมไทยแม่ใจ
+                    </a>
+                </div>
+            </div>
+
+            <div class="footer-bottom">
+                <p>&copy; 2024 ขนมไทยแม่ใจ. All rights reserved.</p>
+            </div>
+        </div>
+    </footer>
+
+    <script type="module" src="./src/menus.js"></script>
+</body>
+
+</html>

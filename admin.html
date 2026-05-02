@@ -1,0 +1,433 @@
+<!DOCTYPE html>
+<html lang="th">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ระบบจัดการเมนู - ขนมไทยแม่ใจ</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="./src/style.css">
+    <style>
+        .admin-container {
+            max-width: 800px;
+            margin: 1rem auto 5rem auto; /* Reduced top margin to 1rem */
+            background: white;
+            padding: 2rem;
+            border-radius: 15px;
+            box-shadow: var(--shadow-lg);
+        }
+
+        .form-group {
+            margin-bottom: 1.5rem;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 0.5rem;
+            font-weight: 600;
+        }
+
+        input[type="text"],
+        textarea,
+        input[type="file"] {
+            width: 100%;
+            padding: 0.75rem;
+            border: 1px solid #ccc;
+            border-radius: 8px;
+            font-family: inherit;
+        }
+
+        button {
+            cursor: pointer;
+        }
+
+        .btn-danger {
+            background-color: #dc2626;
+            color: white;
+            border: none;
+            padding: 0.5rem 1rem;
+            border-radius: 5px;
+            transition: opacity 0.2s;
+        }
+
+        .btn-danger:hover {
+            opacity: 0.8;
+        }
+
+        .btn-warning {
+            background-color: #f59e0b;
+            color: white;
+            border: none;
+            padding: 0.5rem 1rem;
+            border-radius: 5px;
+            transition: opacity 0.2s;
+            margin-right: 0.5rem;
+        }
+
+        .btn-warning:hover {
+            opacity: 0.8;
+        }
+
+        .btn-secondary {
+            background-color: #6b7280;
+            color: white;
+            border: none;
+            padding: 1rem 2.5rem;
+            border-radius: 50px;
+            transition: opacity 0.2s;
+            font-weight: 600;
+            margin-left: 1rem;
+        }
+
+        .btn-secondary:hover {
+            opacity: 0.8;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 2rem;
+        }
+
+        th,
+        td {
+            padding: 1rem;
+            text-align: left;
+            border-bottom: 1px solid #eee;
+        }
+
+        img.preview {
+            width: 50px;
+            height: 50px;
+            object-fit: cover;
+            border-radius: 5px;
+        }
+
+        .header-action {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 2rem;
+        }
+
+        #loading {
+            text-align: center;
+            display: none;
+            color: var(--primary);
+            margin-top: 1rem;
+        }
+
+        #login-overlay {
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background-color: #f3f4f6;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 2000;
+        }
+        .login-box {
+            background: white;
+            padding: 2.5rem 2rem;
+            border-radius: 15px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+            width: 100%;
+            max-width: 400px;
+            text-align: center;
+        }
+        .login-box h2 {
+            margin-bottom: 1.5rem;
+            color: var(--primary);
+        }
+        .login-box input {
+            width: 100%;
+            padding: 0.75rem;
+            margin-bottom: 1rem;
+            border: 1px solid #ccc;
+            border-radius: 8px;
+            font-family: inherit;
+        }
+        .login-box button {
+            width: 100%;
+            padding: 0.75rem;
+            background-color: var(--primary);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background-color 0.2s;
+        }
+        .login-box button:hover {
+            background-color: var(--secondary);
+        }
+
+        /* Responsive Table */
+        .table-responsive {
+            width: 100%;
+            overflow-x: auto;
+            -webkit-overflow-scrolling: touch;
+            margin-top: 1rem;
+        }
+        
+        .table-responsive table {
+            min-width: 600px; /* Ensure table doesn't squish too much */
+            margin-top: 0;
+        }
+
+        @media (max-width: 768px) {
+            .admin-container {
+                margin: 1rem 10px;
+                padding: 1.5rem 1rem;
+            }
+            .admin-tabs {
+                margin-top: 5.5rem;
+                margin-bottom: 1rem;
+                margin-left: 10px;
+                margin-right: 10px;
+                overflow-x: auto;
+                white-space: nowrap;
+                padding-bottom: 5px;
+            }
+            .tab-btn {
+                padding: 0.5rem 1rem;
+                font-size: 1rem;
+            }
+            #addCategoryForm {
+                flex-direction: column;
+                align-items: stretch !important;
+            }
+            #submitCatBtn {
+                margin-top: 1rem;
+            }
+        }
+
+        /* Tabs CSS */
+        .admin-tabs {
+            display: flex;
+            gap: 1rem;
+            margin-top: 6rem;
+            margin-bottom: 0; /* Reduced to 0 since container has 1rem top margin */
+            border-bottom: 2px solid #e5e7eb;
+            max-width: 800px;
+            margin-left: auto;
+            margin-right: auto;
+            position: relative;
+            z-index: 10;
+        }
+        .tab-btn {
+            padding: 0.75rem 1.5rem;
+            background: none;
+            border: none;
+            border-bottom: 3px solid transparent;
+            font-size: 1.1rem;
+            font-weight: 600;
+            color: #6b7280;
+            cursor: pointer;
+            transition: all 0.2s;
+            margin-bottom: -2px;
+        }
+        .tab-btn:hover {
+            color: var(--primary);
+        }
+        .tab-btn.active {
+            color: var(--primary);
+            border-bottom-color: var(--primary);
+        }
+        .tab-content {
+            display: none;
+        }
+        .tab-content.active {
+            display: block;
+        }
+        
+        /* Modal */
+        #image-modal {
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background-color: rgba(0,0,0,0.85);
+            display: none;
+            justify-content: center;
+            align-items: center;
+            z-index: 3000;
+            cursor: pointer;
+        }
+        #modal-img {
+            max-width: 90%;
+            max-height: 90vh;
+            border-radius: 10px;
+            box-shadow: 0 5px 25px rgba(0,0,0,0.5);
+            object-fit: contain;
+        }
+    </style>
+</head>
+
+<body style="background-color: #f3f4f6;">
+    <nav id="navbar" class="scrolled">
+        <div class="container nav-content">
+            <a href="/" class="logo">
+                <img src="/logo.png" alt="โลโก้ ขนมไทยแม่ใจ">
+                <span style="font-size: 1rem; margin-left: 0.5rem; color: var(--text-main);">Admin</span>
+            </a>
+            <button class="nav-toggle" id="nav-toggle" aria-label="เปิดเมนู">
+                <i class="fas fa-bars"></i>
+            </button>
+            <ul class="nav-links">
+                <li><a href="/">กลับหน้าหลัก</a></li>
+                <li><a href="/menus.html">ดูเมนูทั้งหมด</a></li>
+                <li><a href="#" id="logoutBtn" style="color: #dc2626;">ออกจากระบบ</a></li>
+            </ul>
+        </div>
+    </nav>
+
+    <div id="login-overlay">
+        <div class="login-box">
+            <img src="/logo.png" alt="Logo" style="height: 60px; mix-blend-mode: multiply; margin-bottom: 1rem;">
+            <h2>เข้าสู่ระบบ Admin</h2>
+            <form id="loginForm">
+                <input type="text" id="username" placeholder="Username" required>
+                <input type="password" id="password" placeholder="Password" required>
+                <button type="submit">เข้าสู่ระบบ</button>
+            </form>
+            <p id="login-error" style="color: red; margin-top: 1rem; display: none;">Username หรือ Password ไม่ถูกต้อง</p>
+        </div>
+    </div>
+
+    <div id="admin-content" style="display: none;">
+        <div class="container">
+            <div class="admin-tabs">
+                <button class="tab-btn active" data-target="menu-tab">จัดการเมนู</button>
+                <button class="tab-btn" data-target="category-tab">จัดการหมวดหมู่</button>
+            </div>
+
+            <div id="menu-tab" class="tab-content active">
+                <div class="admin-container">
+                    <form id="addMenuForm">
+                <div class="form-group">
+                    <label for="name">ชื่อเมนู</label>
+                    <input type="text" id="name" required placeholder="เช่น ลูกชุบเสวย">
+                </div>
+                <div class="form-group">
+                    <label for="description">คำอธิบาย</label>
+                    <textarea id="description" rows="3" required placeholder="อธิบายรสชาติหรือจุดเด่น"></textarea>
+                </div>
+                <div class="form-group">
+                    <label for="category">หมวดหมู่</label>
+                    <select id="category" required
+                        style="width: 100%; padding: 0.75rem; border: 1px solid #ccc; border-radius: 8px; font-family: inherit;">
+                        <option value="" disabled selected>-- เลือกหมวดหมู่ --</option>
+                    </select>
+                </div>
+                <div class="form-group"
+                    style="display: flex; align-items: center; gap: 0.5rem; margin-top: 1rem; margin-bottom: 2rem;">
+                    <input type="checkbox" id="isRecommended" style="width: auto; transform: scale(1.2);">
+                    <label for="isRecommended"
+                        style="margin-bottom: 0; cursor: pointer; color: var(--primary);">ตั้งเป็นเมนูแนะนำ
+                        (แสดงหน้าแรก)</label>
+                </div>
+                <div class="form-group">
+                    <label for="image">รูปภาพ (ไฟล์ .jpg, .png)</label>
+                    <input type="file" id="image" accept="image/*">
+                    <small id="image-hint"
+                        style="color: #666; display: none;">ปล่อยว่างไว้หากไม่ต้องการเปลี่ยนรูปภาพ</small>
+                </div>
+                <div style="display: flex; align-items: center;">
+                    <button type="submit" class="btn" id="submitBtn">เพิ่มเมนูใหม่</button>
+                    <button type="button" class="btn-secondary" id="cancelBtn" style="display: none;">ยกเลิก</button>
+                </div>
+                <div id="loading">กำลังบันทึก...</div>
+            </form>
+
+            <h3 style="margin-top: 3rem; margin-bottom: 1rem;">รายการเมนูทั้งหมด</h3>
+            <div class="table-responsive">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>รูปภาพ</th>
+                            <th>ชื่อเมนู</th>
+                            <th>หมวดหมู่</th>
+                            <th>คำอธิบาย</th>
+                            <th>จัดการ</th>
+                        </tr>
+                    </thead>
+                    <tbody id="admin-menu-list">
+                        <tr>
+                            <td colspan="4" style="text-align:center;">กำลังโหลด...</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+            </div>
+            </div> <!-- End menu-tab -->
+
+            <div id="category-tab" class="tab-content">
+                <div class="admin-container">
+            <form id="addCategoryForm" style="display: flex; gap: 1rem; align-items: flex-end; margin-bottom: 2rem;">
+                <div class="form-group" style="flex: 1; margin-bottom: 0;">
+                    <label for="newCategoryName">ชื่อหมวดหมู่ใหม่</label>
+                    <input type="text" id="newCategoryName" required placeholder="เช่น ขนมไทยประยุกต์">
+                </div>
+                <button type="submit" class="btn" id="submitCatBtn" style="height: 48px; padding: 0 1.5rem;">เพิ่มหมวดหมู่</button>
+            </form>
+            
+            <div class="table-responsive">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>ชื่อหมวดหมู่</th>
+                            <th style="width: 100px;">จัดการ</th>
+                        </tr>
+                    </thead>
+                    <tbody id="admin-category-list">
+                        <tr>
+                            <td colspan="2" style="text-align:center;">กำลังโหลด...</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+            </div>
+            </div> <!-- End category-tab -->
+        </div>
+    </div>
+
+    <!-- Image Modal -->
+    <div id="image-modal">
+        <img id="modal-img" src="" alt="Enlarged image">
+    </div>
+
+    <script>
+        // Tab functionality
+        const tabBtns = document.querySelectorAll('.tab-btn');
+        const tabContents = document.querySelectorAll('.tab-content');
+
+        tabBtns.forEach(btn => {
+            btn.addEventListener('click', () => {
+                const target = btn.getAttribute('data-target');
+                
+                tabBtns.forEach(b => b.classList.remove('active'));
+                tabContents.forEach(c => c.classList.remove('active'));
+                
+                btn.classList.add('active');
+                document.getElementById(target).classList.add('active');
+            });
+        });
+
+        const navToggle = document.getElementById('nav-toggle');
+        const navLinks = document.querySelector('.nav-links');
+        if (navToggle && navLinks) {
+            navToggle.addEventListener('click', () => {
+                navLinks.classList.toggle('active');
+                const icon = navToggle.querySelector('i');
+                if (navLinks.classList.contains('active')) {
+                    icon.classList.replace('fa-bars', 'fa-times');
+                } else {
+                    icon.classList.replace('fa-times', 'fa-bars');
+                }
+            });
+        }
+    </script>
+    <script type="module" src="./src/admin.js"></script>
+</body>
+
+</html>
